@@ -1,59 +1,22 @@
-//
-//  ContentView.swift
+//  FloatyTestApp.swift
 //  FloatyTest
 //
-//  Created by unnamddd_admin on 18.09.25.
-//
+//  App starts without a SwiftUI WindowGroup and shows the floating panel directly.
 
 import SwiftUI
-import SwiftData
+import AppKit
 
-struct ContentView: View {
-    @Environment(\.modelContext) private var modelContext
-    @Query private var items: [Item]
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        // Optional: register global hotkey (⌘⌥Space)
+        #if canImport(Carbon)
+        HotKey().register()
+        #endif
 
-    var body: some View {
-        NavigationSplitView {
-            List {
-                ForEach(items) { item in
-                    NavigationLink {
-                        Text("Item at \(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))")
-                    } label: {
-                        Text(item.timestamp, format: Date.FormatStyle(date: .numeric, time: .standard))
-                    }
-                }
-                .onDelete(perform: deleteItems)
-            }
-            .navigationSplitViewColumnWidth(min: 180, ideal: 200)
-            .toolbar {
-                ToolbarItem {
-                    Button(action: addItem) {
-                        Label("Add Item", systemImage: "plus")
-                    }
-                }
-            }
-        } detail: {
-            Text("Select an item")
-        }
+        // Show the floating panel immediately
+        FloatingPanelController.shared.show { DefaultFlyoutView() }
+
+        // Bring app to front so the panel is visible
+        NSApp.activate(ignoringOtherApps: true)
     }
-
-    private func addItem() {
-        withAnimation {
-            let newItem = Item(timestamp: Date())
-            modelContext.insert(newItem)
-        }
-    }
-
-    private func deleteItems(offsets: IndexSet) {
-        withAnimation {
-            for index in offsets {
-                modelContext.delete(items[index])
-            }
-        }
-    }
-}
-
-#Preview {
-    ContentView()
-        .modelContainer(for: Item.self, inMemory: true)
 }
